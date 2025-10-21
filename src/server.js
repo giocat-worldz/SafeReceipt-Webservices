@@ -13,8 +13,21 @@ import routes from './routes/index.js';
 const app = express();
 const PORT = config.port;
 
-// Security middleware
-app.use(helmet());
+// Log swagger spec for debugging
+logger.info('Swagger spec loaded successfully');
+if (Object.keys(swaggerSpec.paths || {}).length === 0) {
+  logger.warn('⚠️  No API paths found in Swagger spec');
+} else {
+  logger.info(`📄 ${Object.keys(swaggerSpec.paths).length} API endpoints documented`);
+}
+
+// Security middleware - disable CSP for Swagger UI
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api-docs')) {
+    return next();
+  }
+  helmet()(req, res, next);
+});
 app.use(cors({
   origin: config.cors.origin,
   credentials: true
@@ -31,9 +44,13 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(morgan('combined', { stream: { write: message => logger.info(message.trim()) } }));
 
 // Swagger Documentation
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+app.use('/api-docs', swaggerUi.serve);
+app.get('/api-docs', swaggerUi.setup(swaggerSpec, {
   customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'SafeReceipt API Documentation'
+  customSiteTitle: 'SafeReceipt API Documentation',
+  swaggerOptions: {
+    persistAuthorization: true
+  }
 }));
 
 // Swagger JSON

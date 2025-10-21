@@ -1,5 +1,10 @@
 import swaggerJsdoc from 'swagger-jsdoc';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
 import { config } from './env.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const options = {
   definition: {
@@ -202,7 +207,10 @@ const options = {
       }
     ]
   },
-  apis: ['./src/routes/*.js', './src/server.js']
+  apis: [
+    join(__dirname, '../routes/*.js'),
+    join(__dirname, '../server.js')
+  ]
 };
 
 export const swaggerSpec = swaggerJsdoc(options);
