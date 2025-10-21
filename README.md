@@ -48,10 +48,10 @@ A secure Node.js backend API for SafeReceipt application built with Express.js a
    ```bash
    # Create the database
    mysql -u root -p
-   CREATE DATABASE safereceipt_db;
+   CREATE DATABASE safereceiptdb;
    
    # Import schema
-   mysql -u root -p safereceipt_db < database/schema.sql
+   mysql -u root -p safereceiptdb < database/schema.sql
    ```
 
 ## 🚀 Running the Application
@@ -70,37 +70,90 @@ The server will start on port 3000 (or your configured PORT).
 
 ## 📚 API Documentation
 
+The API is fully documented using **Swagger/OpenAPI 3.0**. Once the server is running, you can access the interactive API documentation at:
+
+### 📖 Swagger UI
+```
+http://localhost:3000/api-docs
+```
+
+The Swagger documentation provides:
+- **Interactive API testing** - Test endpoints directly from the browser
+- **Complete request/response schemas** - See all required and optional parameters
+- **Authentication testing** - Includes Bearer token authentication
+- **Request examples** - Sample requests for each endpoint
+- **Response examples** - Expected responses with status codes
+
 ### Base URL
 ```
 http://localhost:3000/api/v1
 ```
 
-### Authentication Endpoints
-- `POST /auth/register` - Register new user
-- `POST /auth/login` - User login
-- `POST /auth/refresh` - Refresh access token
-- `POST /auth/logout` - Logout user
-- `DELETE /auth/account` - Delete user account
+### Quick Reference
 
-### Receipt Endpoints
-- `GET /receipts` - Get user receipts
-- `POST /receipts` - Create new receipt
-- `GET /receipts/:id` - Get specific receipt
-- `PUT /receipts/:id` - Update receipt
-- `DELETE /receipts/:id` - Delete receipt
+#### Authentication Endpoints
+- `POST /api/v1/auth/register` - Register new user
+- `POST /api/v1/auth/login` - User login
+- `POST /api/v1/auth/refresh-token` - Refresh access token
+- `POST /api/v1/auth/logout` - Logout user
+- `DELETE /api/v1/auth/account` - Delete user account
 
-### Subscription Endpoints
-- `POST /subscription/validate` - Validate Apple receipt
-- `GET /subscription/status` - Get subscription status
-- `POST /subscription/webhook` - Apple webhook handler
+#### Receipt Endpoints
+- `GET /api/v1/receipts` - Get user receipts (with pagination)
+- `POST /api/v1/receipts` - Create new receipt (Premium required)
+- `GET /api/v1/receipts/:id` - Get specific receipt
+- `PUT /api/v1/receipts/:id` - Update receipt
+- `DELETE /api/v1/receipts/:id` - Delete receipt
+- `POST /api/v1/receipts/:id/image` - Upload receipt image (Premium required)
 
-### GDPR Endpoints
-- `GET /gdpr/export` - Export user data
-- `POST /gdpr/consent` - Update consent preferences
+#### Subscription Endpoints
+- `POST /api/v1/subscription/validate` - Validate Apple In-App Purchase receipt
+- `GET /api/v1/subscription/status` - Get subscription status
+- `POST /api/v1/subscription/webhook` - Apple Server Notifications webhook
 
-### Sync Endpoints
-- `GET /sync/receipts` - Get receipts for sync
-- `POST /sync/receipts` - Upload receipts for sync
+#### Sync Endpoints
+- `POST /api/v1/sync/pull` - Pull changes from server (Premium required)
+- `POST /api/v1/sync/push` - Push changes to server (Premium required)
+- `GET /api/v1/sync/status` - Get sync status
+
+#### GDPR Endpoints
+- `GET /api/v1/gdpr/export` - Export all user data (GDPR Right to Access)
+- `DELETE /api/v1/gdpr/delete-account` - Delete account and all data (GDPR Right to Erasure)
+- `GET /api/v1/gdpr/consent-history` - Get consent history
+- `PUT /api/v1/gdpr/update-consent` - Update consent preferences
+
+#### Health Check
+- `GET /health` - Server health check
+
+### Using the API
+
+All authenticated endpoints require a Bearer token in the Authorization header:
+```bash
+Authorization: Bearer <your_jwt_token>
+```
+
+Example using curl:
+```bash
+# Register a new user
+curl -X POST http://localhost:3000/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user@example.com", "password": "SecurePass123!"}'
+
+# Login
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user@example.com", "password": "SecurePass123!"}'
+
+# Get receipts (with auth token)
+curl -X GET http://localhost:3000/api/v1/receipts \
+  -H "Authorization: Bearer <your_token_here>"
+```
+
+### JSON Export
+You can also access the raw OpenAPI specification:
+```
+http://localhost:3000/api-docs.json
+```
 
 ## 🔧 Configuration
 

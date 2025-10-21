@@ -27,13 +27,13 @@ mysql -u root
 
 ```sql
 -- Crea database
-CREATE DATABASE safereceipt_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE safereceiptdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Crea utente
 CREATE USER 'safereceipt_user'@'localhost' IDENTIFIED BY 'YourSecurePassword123!';
 
 -- Assegna permessi
-GRANT ALL PRIVILEGES ON safereceipt_db.* TO 'safereceipt_user'@'localhost';
+GRANT ALL PRIVILEGES ON safereceiptdb.* TO 'safereceipt_user'@'localhost';
 FLUSH PRIVILEGES;
 
 -- Esci
@@ -44,7 +44,7 @@ EXIT;
 
 ```bash
 cd SafeReceipt
-mysql -u safereceipt_user -p safereceipt_db < backend/src/database/schema.sql
+mysql -u safereceipt_user -p safereceiptdb < backend/src/database/schema.sql
 ```
 
 ### 4. Configura il Backend
@@ -101,7 +101,7 @@ DB_HOST=localhost
 DB_PORT=3306
 DB_USER=safereceipt_user
 DB_PASSWORD=YourSecurePassword123!
-DB_NAME=safereceipt_db
+DB_NAME=safereceiptdb
 DB_CONNECTION_LIMIT=10
 
 # JWT Configuration (usa i valori generati da generate-keys.js)
@@ -165,7 +165,7 @@ npm start
 🚀 SafeReceipt API Server running on port 3000
 📝 Environment: development
 🔐 JWT Authentication enabled
-🗄️  Database: localhost:3306/safereceipt_db
+🗄️  Database: localhost:3306/safereceiptdb
 ```
 
 ### 9. Testa l'API
@@ -266,7 +266,7 @@ brew services list | grep mariadb
 brew services restart mariadb
 
 # Testa connessione manuale
-mysql -u safereceipt_user -p safereceipt_db
+mysql -u safereceipt_user -p safereceiptdb
 ```
 
 ### Errore: "EADDRINUSE: Port 3000 already in use"
